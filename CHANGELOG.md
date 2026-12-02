@@ -1,5 +1,9 @@
 # Release Notes
 
+## 4.3.1 (2026-12-02)
+
+- Fixed stale daemons from overwriting the config file.
+
 ## 4.3 (2026-11-25)
 
 - Dropped support for Python 3.10.

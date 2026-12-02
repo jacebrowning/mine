@@ -10,7 +10,7 @@ import datafiles
 import log
 from startfile import startfile
 
-from . import CLI, DESCRIPTION, VERSION, common, daemon, services
+from . import CLI, DESCRIPTION, VERSION, __version__, common, daemon, services
 from .manager import get_manager
 from .models import Data
 
@@ -191,6 +191,10 @@ def run(
     path = path or services.find_config_path(root=root)
     data = Data(path)
 
+    if delay and (newer := data.config.find_newer_version(__version__)):
+        log.error("Refusing to run daemon: upgrade to mine v%s first", newer)
+        return False
+
     log.info("Identifying current computer...")
     with datafiles.frozen(data):
         computer = data.config.get_current_computer()
@@ -227,6 +231,10 @@ def run(
             data.update_status(computer, manager)
 
         if delay is None or delay <= 0:
+            break
+
+        if newer := data.config.find_newer_version(__version__):
+            log.warning("Stopping daemon: upgrade to mine v%s first", newer)
             break
 
         if data.modified:

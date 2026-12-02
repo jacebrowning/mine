@@ -119,6 +119,22 @@ class TestEdit:
         mock_run.assert_called_once_with(path=None, delay=None, edit=True)
 
 
+class TestRun:
+    """Unit tests for the `run` function."""
+
+    @patch("mine.cli.Data")
+    @patch("mine.cli.services")
+    @patch("mine.cli.get_manager", Mock())
+    def test_daemon_refuses_newer_version(self, mock_services, mock_data):
+        """Verify the daemon will not start when a newer version is listed."""
+        mock_data.return_value.config.find_newer_version.return_value = "v9.0"
+
+        assert cli.run(delay=300) is False
+
+        mock_data.return_value.config.find_newer_version.assert_called_once()
+        mock_services.delete_conflicts.assert_not_called()
+
+
 def _mock_run(*args, **kwargs):
     """Placeholder logic for logging tests."""
     logging.debug(args)

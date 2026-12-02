@@ -8,12 +8,35 @@ from .application import Application
 from .computer import Computer
 
 
+def parse_version(text: str | None) -> tuple[int, ...] | None:
+    """Convert a version label like 'v4.3' to a comparable tuple, else None."""
+    if not text:
+        return None
+    parts = text.strip().lstrip("v").split(".")
+    if not all(part.isdigit() for part in parts):
+        return None
+    return tuple(int(part) for part in parts)
+
+
 @dataclass
 class ProgramConfig:
     """Dictionary of program configuration settings."""
 
     computers: list[Computer] = field(default_factory=list)
     applications: list[Application] = field(default_factory=list)
+
+    def find_newer_version(self, current: str) -> str | None:
+        """Find the newest version listed by any computer that is newer than current."""
+        current_version = parse_version(current)
+        if current_version is None:
+            return None
+
+        newest, newest_version = None, current_version
+        for computer in self.computers:
+            version = parse_version(computer.mine)
+            if version and version > newest_version:
+                newest, newest_version = computer.mine, version
+        return newest
 
     @property
     def computer_names(self):
